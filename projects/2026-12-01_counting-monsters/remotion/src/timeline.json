@@ -1,0 +1,38 @@
+{
+  "fps": 30,
+  "durationInFrames": 855,
+  "hook": { "from": 0, "blobbyLand": 12, "blobbyLeave": 58 },
+  "countStart": 75,
+  "countStep": 96,
+  "recap": { "from": 555, "beats": [600, 615, 630, 645, 660] },
+  "twist": { "from": 690, "blobbyEnter": 692, "six": 742 },
+  "ending": { "from": 780 },
+  "monsters": [
+    { "n": 1, "word": "ONE",   "color": "#4ADE80", "gag": "wave",    "gagAt": 48 },
+    { "n": 2, "word": "TWO",   "color": "#FB923C", "gag": "sneeze",  "gagAt": 50 },
+    { "n": 3, "word": "THREE", "color": "#38BDF8", "gag": "shades",  "gagAt": 46 },
+    { "n": 4, "word": "FOUR",  "color": "#F472B6", "gag": "hiccup",  "gagAt": 48 },
+    { "n": 5, "word": "FIVE",  "color": "#FACC15", "gag": "grow",    "gagAt": 48 }
+  ],
+  "voice": [
+    { "id": "intro",  "at": 10,  "who": "narrator", "text": "Let's count the silly monsters!" },
+    { "id": "n1",     "at": 91,  "who": "narrator", "text": "One!" },
+    { "id": "hi",     "at": 125, "who": "monster",  "text": "Hi!" },
+    { "id": "n2",     "at": 187, "who": "narrator", "text": "Two!" },
+    { "id": "achoo",  "at": 221, "who": "monster",  "text": "Ah... CHOO!" },
+    { "id": "n3",     "at": 283, "who": "narrator", "text": "Three!" },
+    { "id": "cool",   "at": 330, "who": "monster",  "text": "So cool!" },
+    { "id": "n4",     "at": 379, "who": "narrator", "text": "Four!" },
+    { "id": "n5",     "at": 475, "who": "narrator", "text": "Five!" },
+    { "id": "tada",   "at": 530, "who": "monster",  "text": "Ta-da!" },
+    { "id": "again",  "at": 560, "who": "narrator", "text": "Let's count again!" },
+    { "id": "r1",     "at": 600, "who": "narrator", "text": "One!" },
+    { "id": "r2",     "at": 615, "who": "narrator", "text": "Two!" },
+    { "id": "r3",     "at": 630, "who": "narrator", "text": "Three!" },
+    { "id": "r4",     "at": 645, "who": "narrator", "text": "Four!" },
+    { "id": "r5",     "at": 660, "who": "narrator", "text": "Five!" },
+    { "id": "me",     "at": 706, "who": "monster",  "text": "Hey! What about me?" },
+    { "id": "six",    "at": 746, "who": "narrator", "text": "Six silly monsters!" },
+    { "id": "bye",    "at": 790, "who": "narrator", "text": "Yaaay! Bye bye!" }
+  ]
+}
