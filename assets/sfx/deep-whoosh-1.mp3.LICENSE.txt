@@ -1,0 +1,7 @@
+title: Deep Whoosh #1
+author: Kinoton
+source: freesound
+license: CC0 1.0
+license_url: https://creativecommons.org/publicdomain/zero/1.0/
+page: https://freesound.org/people/Kinoton/sounds/351256
+attribution: "Deep Whoosh #1" by Kinoton is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.

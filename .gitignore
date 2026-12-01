@@ -20,3 +20,9 @@ projects/**/working/
 *.wav
 *.aif
 *.aiff
+
+# Tool starters: dependencies and test renders
+node_modules/
+tools/remotion-starter/out/
+tools/hyperframes-starter/renders/
+tools/hyperframes-starter/.hyperframes/

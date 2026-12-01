@@ -42,6 +42,16 @@ _Defaults — edit these to match your taste._
 5. Render finals to `exports/`; log decisions and versions in the project's `edit-notes.md`.
 6. Before deleting or overwriting anything, ask me.
 
+## Toolchain (see `tools/README.md`)
+
+- **FFmpeg**: cutting, converting, burning captions, loudness (`loudnorm=I=-14`).
+- **yt-dlp**: downloading reference or source clips (only content I have rights to use).
+- **Whisper** (`whisper`): transcripts and `.srt` captions; use `small.en` or better for final captions.
+- **Remotion** (`tools/remotion-starter/`) and **HyperFrames** (`tools/hyperframes-starter/`): animated titles, motion graphics, captions as code. Their agent skills are in `.claude/skills/`.
+- **Music/SFX**: `python3 tools/media_search.py` (Openverse, Wikimedia Commons, optional Freesound). Commercial-safe licenses only by default. Always keep the `.LICENSE.txt` and add CC BY attributions to the video description.
+- If something seems broken, run `bash tools/setup.sh` (installs anything missing, then tests everything).
+- CLI tools install to `~/.local/bin`; add it to `PATH` if `yt-dlp` or `whisper` isn't found.
+
 ## Notes
 
 - Large media (video and uncompressed audio, everything in `raw-videos/`, `exports/` and `projects/*/working/`) is git-ignored; only READMEs and notes are committed.
