@@ -10,13 +10,52 @@ import {
 } from "remotion";
 import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
-import TL from "./timeline.json";
+import TL_EN from "./timeline.json";
+import TL_HI from "./timeline_hi.json";
 import { Monster, MonsterProps } from "./Monster";
 import { Confetti, Scenery } from "./Scenery";
 
-// Fredoka (SIL Open Font License), bundled locally so renders work offline.
-const fontFamily = "Fredoka";
-loadFont({ family: fontFamily, url: staticFile("fonts/Fredoka.ttf"), weight: "300 700" });
+// Fonts (SIL Open Font License), bundled locally so renders work offline.
+// Fredoka for English; Baloo 2 for Hindi (Devanagari + Latin digits).
+loadFont({ family: "Fredoka", url: staticFile("fonts/Fredoka.ttf"), weight: "300 700" });
+loadFont({ family: "Baloo 2", url: staticFile("fonts/Baloo2.ttf"), weight: "400 800" });
+
+export type Lang = "en" | "hi";
+type Timeline = Omit<typeof TL_EN, "voice"> & { voice: { id: string; at: number; len?: number }[] };
+
+const STRINGS = {
+  en: {
+    title: ["Let's", "COUNT!"], again: ["Count", "again!"], six: "SIX!", yay: ["YAY!"], bye: ["Bye", "bye!"],
+    hi: "Hi!", achoo: "ACHOO!", cool: "So cool!", hic: "hic!", tada: "Ta-da!", me: "What about ME?!",
+  },
+  hi: {
+    title: ["चलो", "गिनें!"], again: ["फिर", "से!"], six: "छह!", yay: ["वाह!"], bye: ["बाय", "बाय!"],
+    hi: "नमस्ते!", achoo: "आ... छू!", cool: "एकदम कूल!", hic: "हिच!", tada: "मैं बड़ा!", me: "मुझे भी गिनो!",
+  },
+};
+
+const makeCtx = (lang: Lang) => {
+  const TL = (lang === "hi" ? TL_HI : TL_EN) as Timeline;
+  // Mouth-movement length per line: measured length from the timeline, else these defaults.
+  const TALK: Record<string, number> = { intro: 47, hi: 14, achoo: 22, cool: 21, tada: 17, me: 32 };
+  const voiceAt = (id: string) => TL.voice.find((v) => v.id === id)!.at;
+  const talkLen = (id: string) => TL.voice.find((v) => v.id === id)?.len ?? TALK[id];
+  return {
+    lang,
+    TL,
+    S: STRINGS[lang],
+    fontFamily: lang === "hi" ? "Baloo 2" : "Fredoka",
+    voiceAt,
+    talking: (f: number, id: string) => {
+      const at = voiceAt(id);
+      return f >= at && f < at + talkLen(id) ? 0.35 + 0.65 * Math.abs(Math.sin((f - at) * 0.9)) : 0;
+    },
+    startOf: (i: number) => TL.countStart + i * TL.countStep,
+  };
+};
+type Ctx = ReturnType<typeof makeCtx>;
+const LangCtx = React.createContext<Ctx>(makeCtx("en"));
+const useLang = () => React.useContext(LangCtx);
 const INK = "#2B1B3D";
 const BLOBBY = "#A78BFA";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -29,18 +68,11 @@ const SLOTS = [
   { x: 730, feetY: 1560, size: 270, top: "bobble" },
 ] as const;
 
-// How long each character's line lasts (frames), for mouth movement.
-const TALK: Record<string, number> = { intro: 47, hi: 14, achoo: 22, cool: 21, tada: 17, me: 32 };
-const voiceAt = (id: string) => TL.voice.find((v) => v.id === id)!.at;
-const talking = (f: number, id: string) => {
-  const at = voiceAt(id);
-  return f >= at && f < at + TALK[id] ? 0.35 + 0.65 * Math.abs(Math.sin((f - at) * 0.9)) : 0;
-};
-const startOf = (i: number) => TL.countStart + i * TL.countStep;
 const bump = (f: number, at: number, len: number, height: number) =>
   f >= at && f < at + len ? -height * Math.sin((Math.PI * (f - at)) / len) : 0;
 
-const useMonsterState = (i: number, f: number, fps: number): MonsterProps | null => {
+const monsterState = (c: Ctx, i: number, f: number, fps: number): MonsterProps | null => {
+  const { TL, startOf, talking } = c;
   const slot = SLOTS[i];
   const m = TL.monsters[i];
   const s = startOf(i);
@@ -141,13 +173,14 @@ const useMonsterState = (i: number, f: number, fps: number): MonsterProps | null
 const MonsterSlot: React.FC<{ i: number }> = ({ i }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const st = useMonsterState(i, f, fps);
+  const st = monsterState(useLang(), i, f, fps);
   return st ? <Monster {...st} /> : null;
 };
 
 const Blobby: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { TL, talking } = useLang();
   const { hook, twist, ending } = TL;
   const blink = f % 89 < 5 ? 1 : 0;
   if (f < twist.from) {
@@ -193,8 +226,9 @@ type TopState =
   | { kind: "title"; lines: string[]; color: string; start: number }
   | { kind: "number"; n: string; word: string; color: string; start: number; shake?: boolean };
 
-const topState = (f: number): TopState => {
-  if (f < startOf(0) + 14) return { kind: "title", lines: ["Let's", "COUNT!"], color: "#FB7185", start: 4 };
+const topState = (c: Ctx, f: number): TopState => {
+  const { TL, S, startOf } = c;
+  if (f < startOf(0) + 14) return { kind: "title", lines: S.title, color: "#FB7185", start: 4 };
   for (let i = TL.monsters.length - 1; i >= 0; i--) {
     const s = startOf(i) + 14;
     if (f >= s && f < TL.recap.from) {
@@ -202,33 +236,36 @@ const topState = (f: number): TopState => {
       return { kind: "number", n: String(m.n), word: m.word, color: m.color, start: s };
     }
   }
-  if (f < TL.recap.beats[0]) return { kind: "title", lines: ["Count", "again!"], color: "#38BDF8", start: TL.recap.from };
+  if (f < TL.recap.beats[0]) return { kind: "title", lines: S.again, color: "#38BDF8", start: TL.recap.from };
   if (f < TL.twist.six) {
     let k = 0;
     TL.recap.beats.forEach((b, i) => { if (f >= b) k = i; });
     const m = TL.monsters[k];
     return { kind: "number", n: String(m.n), word: m.word, color: m.color, start: TL.recap.beats[k] };
   }
-  if (f < TL.ending.from) return { kind: "number", n: "6?!", word: "SIX!", color: BLOBBY, start: TL.twist.six, shake: true };
-  if (f < TL.ending.from + 40) return { kind: "title", lines: ["YAY!"], color: "#FACC15", start: TL.ending.from };
-  return { kind: "title", lines: ["Bye", "bye!"], color: "#F472B6", start: TL.ending.from + 40 };
+  if (f < TL.ending.from) return { kind: "number", n: "6?!", word: S.six, color: BLOBBY, start: TL.twist.six, shake: true };
+  if (f < TL.ending.from + 40) return { kind: "title", lines: S.yay, color: "#FACC15", start: TL.ending.from };
+  return { kind: "title", lines: S.bye, color: "#F472B6", start: TL.ending.from + 40 };
 };
 
-const outlined = (color: string, stroke: number): React.CSSProperties => ({
+const outlined = (fontFamily: string, color: string, stroke: number): React.CSSProperties => ({
   color,
   WebkitTextStroke: `${stroke}px ${INK}`,
   paintOrder: "stroke fill",
   textShadow: `0 ${stroke}px 0 rgba(43,27,61,0.35)`,
   fontFamily,
   fontWeight: 700,
-  lineHeight: 0.95,
+  // Devanagari needs room above/below for matras (vowel signs).
+  lineHeight: fontFamily === "Baloo 2" ? 1.2 : 0.95,
   textAlign: "center",
 });
 
 const TopText: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const st = topState(f);
+  const c = useLang();
+  const st = topState(c, f);
+  const hi = c.lang === "hi";
   const pop = spring({ frame: f - st.start, fps, config: { damping: 8, stiffness: 180 } });
   const wobble = 5 * Math.sin(f / 10);
   const shake = st.kind === "number" && st.shake ? 10 * Math.sin(f * 1.9) : 0;
@@ -248,12 +285,13 @@ const TopText: React.FC = () => {
     >
       {st.kind === "number" ? (
         <>
-          <div style={{ ...outlined(st.color, 18), fontSize: 400 }}>{st.n}</div>
-          <div style={{ ...outlined("#FFFFFF", 12), fontSize: 130, marginTop: 6, letterSpacing: 18 }}>{st.word}</div>
+          <div style={{ ...outlined(c.fontFamily, st.color, 18), fontSize: hi ? 360 : 400, lineHeight: 0.95 }}>{st.n}</div>
+          {/* no letter-spacing for Devanagari: it would break the headline (shirorekha) */}
+          <div style={{ ...outlined(c.fontFamily, "#FFFFFF", 12), fontSize: 130, marginTop: hi ? -20 : 6, letterSpacing: hi ? 0 : 18 }}>{st.word}</div>
         </>
       ) : (
         st.lines.map((l) => (
-          <div key={l} style={{ ...outlined(st.color, 16), fontSize: 210 }}>{l}</div>
+          <div key={l} style={{ ...outlined(c.fontFamily, st.color, 16), fontSize: hi ? 190 : 210 }}>{l}</div>
         ))
       )}
     </div>
@@ -265,6 +303,7 @@ const Bubble: React.FC<{ text: string; x: number; y: number; from: number; to: n
 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { fontFamily, lang } = useLang();
   if (f < from || f >= to) return null;
   const pop = spring({ frame: f - from, fps, config: { damping: 8, stiffness: 220 } });
   const out = interpolate(f, [to - 5, to], [1, 0], clamp);
@@ -279,7 +318,7 @@ const Bubble: React.FC<{ text: string; x: number; y: number; from: number; to: n
         background: color,
         border: `6px solid ${INK}`,
         borderRadius: 40,
-        padding: "10px 30px",
+        padding: lang === "hi" ? "0px 30px 6px" : "10px 30px",
         fontFamily,
         fontWeight: 700,
         fontSize: size,
@@ -296,6 +335,7 @@ const Bubble: React.FC<{ text: string; x: number; y: number; from: number; to: n
 const Badges: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { TL, fontFamily } = useLang();
   return (
     <>
       {TL.recap.beats.map((b, i) => {
@@ -336,6 +376,7 @@ const Badges: React.FC = () => {
 
 const SneezeSpray: React.FC = () => {
   const f = useCurrentFrame();
+  const { TL, startOf } = useLang();
   const g = startOf(1) + TL.monsters[1].gagAt + 6;
   if (f < g || f > g + 18) return null;
   const p = (f - g) / 18;
@@ -361,32 +402,35 @@ const SneezeSpray: React.FC = () => {
   );
 };
 
-export const CountingMonsters: React.FC = () => {
-  const m = (i: number) => startOf(i) + TL.monsters[i].gagAt;
-  const hic = m(3);
+export const CountingMonsters: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const c = React.useMemo(() => makeCtx(lang), [lang]);
+  const { TL, S, voiceAt, startOf } = c;
+  const hic = startOf(3) + TL.monsters[3].gagAt;
   return (
-    <AbsoluteFill style={{ backgroundColor: "#BAE6FD", overflow: "hidden" }}>
-      <Audio src={staticFile("soundtrack.wav")} />
-      <Scenery />
-      <TopText />
-      {/* back row first so the front row overlaps it */}
-      <MonsterSlot i={0} />
-      <MonsterSlot i={1} />
-      <MonsterSlot i={2} />
-      <MonsterSlot i={3} />
-      <MonsterSlot i={4} />
-      <Badges />
-      <SneezeSpray />
-      <Blobby />
-      <Bubble text="Hi!" x={230} y={755} from={voiceAt("hi")} to={voiceAt("hi") + 34} />
-      <Bubble text="ACHOO!" x={500} y={740} from={voiceAt("achoo") + 4} to={voiceAt("achoo") + 40} color="#FED7AA" size={90} />
-      <Bubble text="So cool!" x={850} y={755} from={voiceAt("cool")} to={voiceAt("cool") + 36} />
-      <Bubble text="hic!" x={350} y={1170} from={hic} to={hic + 14} size={54} floatUp />
-      <Bubble text="hic!" x={390} y={1170} from={hic + 16} to={hic + 30} size={54} floatUp />
-      <Bubble text="hic!" x={330} y={1170} from={hic + 32} to={hic + 46} size={54} floatUp />
-      <Bubble text="Ta-da!" x={730} y={1170} from={voiceAt("tada")} to={voiceAt("tada") + 26} color="#FEF08A" />
-      <Bubble text="What about ME?!" x={540} y={1430} from={voiceAt("me")} to={TL.twist.six} color="#EDE9FE" size={76} />
-      <Confetti from={TL.ending.from} />
-    </AbsoluteFill>
+    <LangCtx.Provider value={c}>
+      <AbsoluteFill style={{ backgroundColor: "#BAE6FD", overflow: "hidden" }}>
+        <Audio src={staticFile(lang === "hi" ? "soundtrack_hi.wav" : "soundtrack.wav")} />
+        <Scenery />
+        <TopText />
+        {/* back row first so the front row overlaps it */}
+        <MonsterSlot i={0} />
+        <MonsterSlot i={1} />
+        <MonsterSlot i={2} />
+        <MonsterSlot i={3} />
+        <MonsterSlot i={4} />
+        <Badges />
+        <SneezeSpray />
+        <Blobby />
+        <Bubble text={S.hi} x={230} y={755} from={voiceAt("hi")} to={voiceAt("hi") + 34} />
+        <Bubble text={S.achoo} x={500} y={740} from={voiceAt("achoo") + 4} to={voiceAt("achoo") + 40} color="#FED7AA" size={90} />
+        <Bubble text={S.cool} x={850} y={755} from={voiceAt("cool")} to={voiceAt("cool") + 36} size={lang === "hi" ? 62 : 70} />
+        <Bubble text={S.hic} x={350} y={1170} from={hic} to={hic + 14} size={54} floatUp />
+        <Bubble text={S.hic} x={390} y={1170} from={hic + 16} to={hic + 30} size={54} floatUp />
+        <Bubble text={S.hic} x={330} y={1170} from={hic + 32} to={hic + 46} size={54} floatUp />
+        <Bubble text={S.tada} x={730} y={1170} from={voiceAt("tada")} to={voiceAt("tada") + 36} color="#FEF08A" />
+        <Bubble text={S.me} x={540} y={1430} from={voiceAt("me")} to={TL.twist.six} color="#EDE9FE" size={76} />
+        <Confetti from={TL.ending.from} />
+      </AbsoluteFill>
+    </LangCtx.Provider>
   );
 };

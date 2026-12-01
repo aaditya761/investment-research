@@ -1,0 +1,174 @@
+{
+ "fps": 30,
+ "durationInFrames": 859,
+ "hook": {
+  "from": 0,
+  "blobbyLand": 12,
+  "blobbyLeave": 58
+ },
+ "countStart": 75,
+ "countStep": 96,
+ "recap": {
+  "from": 555,
+  "beats": [
+   600,
+   611,
+   625,
+   638,
+   653
+  ]
+ },
+ "twist": {
+  "from": 690,
+  "blobbyEnter": 692,
+  "six": 748
+ },
+ "ending": {
+  "from": 788
+ },
+ "monsters": [
+  {
+   "n": 1,
+   "word": "एक",
+   "color": "#4ADE80",
+   "gag": "wave",
+   "gagAt": 48
+  },
+  {
+   "n": 2,
+   "word": "दो",
+   "color": "#FB923C",
+   "gag": "sneeze",
+   "gagAt": 50
+  },
+  {
+   "n": 3,
+   "word": "तीन",
+   "color": "#38BDF8",
+   "gag": "shades",
+   "gagAt": 46
+  },
+  {
+   "n": 4,
+   "word": "चार",
+   "color": "#F472B6",
+   "gag": "hiccup",
+   "gagAt": 48
+  },
+  {
+   "n": 5,
+   "word": "पाँच",
+   "color": "#FACC15",
+   "gag": "grow",
+   "gagAt": 48
+  }
+ ],
+ "voice": [
+  {
+   "id": "intro",
+   "at": 8,
+   "who": "narrator",
+   "text": "चलो, मज़ेदार मॉन्स्टर्स गिनते हैं!",
+   "len": 63
+  },
+  {
+   "id": "n1",
+   "at": 91,
+   "who": "narrator",
+   "text": "एक!",
+   "len": 8
+  },
+  {
+   "id": "hi",
+   "at": 125,
+   "who": "monster",
+   "text": "नमस्ते!",
+   "len": 25
+  },
+  {
+   "id": "n2",
+   "at": 187,
+   "who": "narrator",
+   "text": "दो!",
+   "len": 10
+  },
+  {
+   "id": "achoo",
+   "at": 221,
+   "who": "monster",
+   "text": "आ... छू!",
+   "len": 24
+  },
+  {
+   "id": "n3",
+   "at": 283,
+   "who": "narrator",
+   "text": "तीन!",
+   "len": 10
+  },
+  {
+   "id": "cool",
+   "at": 328,
+   "who": "monster",
+   "text": "एकदम कूल!",
+   "len": 31
+  },
+  {
+   "id": "n4",
+   "at": 379,
+   "who": "narrator",
+   "text": "चार!",
+   "len": 11
+  },
+  {
+   "id": "n5",
+   "at": 475,
+   "who": "narrator",
+   "text": "पांच!",
+   "len": 11
+  },
+  {
+   "id": "tada",
+   "at": 520,
+   "who": "monster",
+   "text": "मैं बड़ा हो गया!",
+   "len": 36
+  },
+  {
+   "id": "again",
+   "at": 562,
+   "who": "narrator",
+   "text": "फिर से गिनो!",
+   "len": 30
+  },
+  {
+   "id": "recap",
+   "at": 600,
+   "who": "narrator",
+   "text": "एक, दो, तीन, चार, पांच!",
+   "len": 65
+  },
+  {
+   "id": "me",
+   "at": 704,
+   "who": "monster",
+   "text": "हेलो! मुझे भी गिनो!",
+   "len": 41
+  },
+  {
+   "id": "six",
+   "at": 748,
+   "who": "narrator",
+   "text": "अब हो गए छह!",
+   "len": 38
+  },
+  {
+   "id": "bye",
+   "at": 793,
+   "who": "narrator",
+   "text": "येए! टाटा, बाय बाय!",
+   "len": 46
+  }
+ ],
+ "lang": "hi"
+}

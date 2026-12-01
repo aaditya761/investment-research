@@ -3,15 +3,19 @@
 Everything is generated from scratch here (no third-party audio), so it is copyright-free.
 Event timing comes from remotion/src/timeline.json, so audio stays frame-locked to the visuals.
 Output: remotion/public/soundtrack.wav (48 kHz stereo). Run make_voices.py first.
+Hindi:  python3 build_soundtrack.py hi   (uses timeline_hi.json + voices_hi/, writes soundtrack_hi.wav)
 """
 import json
+import sys
 import wave
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).parent
-TL = json.loads((HERE.parent / "remotion/src/timeline.json").read_text())
+LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
+SUFFIX = "" if LANG == "en" else f"_{LANG}"
+TL = json.loads((HERE.parent / f"remotion/src/timeline{SUFFIX}.json").read_text())
 SR = 48000
 FPS = TL["fps"]
 N = int(TL["durationInFrames"] / FPS * SR)
@@ -208,7 +212,7 @@ place(sfx, chime(1047), tw["six"], 0.8)
 place(sfx, confetti(), en["from"])
 
 for v in TL["voice"]:
-    place(vox, read_wav(HERE / "voices" / f"{v['id']}.wav"), v["at"])
+    place(vox, read_wav(HERE / f"voices{SUFFIX}" / f"{v['id']}.wav"), v["at"])
 
 # Music: ducked under voice, cut for the comedy pause, back for the finale.
 mus = music()
@@ -224,7 +228,7 @@ mix = 0.32 * mus * duck * gate + 0.55 * sfx + 1.0 * vox
 
 mix /= np.max(np.abs(mix)) * 1.12  # headroom; final loudness is set with ffmpeg loudnorm
 stereo = np.stack([mix, mix], axis=1)
-out = HERE.parent / "remotion/public/soundtrack.wav"
+out = HERE.parent / f"remotion/public/soundtrack{SUFFIX}.wav"
 out.parent.mkdir(exist_ok=True)
 with wave.open(str(out), "wb") as w:
     w.setnchannels(2)
