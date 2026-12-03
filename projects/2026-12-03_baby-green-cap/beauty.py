@@ -64,7 +64,7 @@ def _pompom_sprite(r=60, seed=7):
     lit = np.clip(0.5 + 0.5 * (-(xx - c) * 0.7 - (yy - c)) / r, 0, 1)
     sph = np.sqrt(np.clip(1 - (d / (r * 1.05)) ** 2, 0, 1))          # rounded ball shading
     tex = cv2.GaussianBlur(rng.standard_normal((S, S)).astype(np.float32), (0, 0), 0.9)
-    g = 150 + 75 * lit + 35 * sph + 10 * tex
+    g = 178 + 62 * lit + 22 * sph + 9 * tex
     img = np.dstack([g - 5, g - 2, g])                                 # BGR, faintly warm white
     return np.clip(img, 0, 255), a
 
@@ -104,7 +104,7 @@ def beauty(bgr, subject, cap, box=None):
     b2 = 128 + (b - 128) * 0.85                     # less yellow/sallow
     lifted = cv2.cvtColor(np.clip(cv2.merge([L2, a2, b2]), 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
     smooth = cv2.bilateralFilter(lifted, 7, 30, 7)
-    skin = cv2.addWeighted(lifted, 0.75, smooth, 0.25, 0)
+    skin = cv2.addWeighted(lifted, 0.85, smooth, 0.15, 0)
     out = bgr * (1 - m) + skin.astype(np.float32) * m
     if box is None:
         box = face_box(skin8, cap)
@@ -112,8 +112,8 @@ def beauty(bgr, subject, cap, box=None):
         out = blush(out, box)
     out = np.clip(out, 0, 255).astype(np.uint8)
     # clarity: unsharp mask over the baby
-    soft = cv2.GaussianBlur(out, (0, 0), 2.0)
-    sharp = cv2.addWeighted(out, 1.6, soft, -0.6, 0)
+    soft = cv2.GaussianBlur(out, (0, 0), 1.4)
+    sharp = cv2.addWeighted(out, 1.3, soft, -0.3, 0)
     sub = (subject > 127).astype(np.float32)[..., None]
     out = (out * (1 - sub) + sharp * sub)
     # gentle overall lift + vibrance on the baby (bright, happy look)

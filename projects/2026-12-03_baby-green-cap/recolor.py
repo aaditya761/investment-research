@@ -39,8 +39,8 @@ def cap_mask(bgr, subject=None):
         fringe = (h >= 12) & (h <= 36) & (s >= 70) & (band > 0)
         keep[fringe] = 255
         # halo: orange-ish, fairly saturated pixels in a thin ring around the cap (the knit's edge)
-        ring = cv2.dilate(keep, np.ones((9, 9), np.uint8)) & ~keep
-        halo = (h >= 9) & (h <= 36) & (s >= 140) & (ring > 0)
+        ring = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) & ~keep
+        halo = (h >= 5) & (h <= 36) & (s >= 125) & (v <= 200) & (ring > 0)
         keep[halo] = 255
     return cv2.GaussianBlur(keep, (5, 5), 0)
 
