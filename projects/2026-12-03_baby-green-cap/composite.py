@@ -48,7 +48,20 @@ def measure(i):
     gap = (hull > 0) & (a == 0)
     gy = np.nonzero(gap[cap_bottom:])[0]
     wedge_top = int(cap_bottom + gy.min()) if len(gy) else int(cy + 200)
-    return {"cx": cx, "cy": cy, "cap_bottom": cap_bottom, "wedge_top": wedge_top}
+    top = None
+    if len(ys):
+        xs = np.nonzero(cap > 127)[1]
+        top = (float(np.median(xs[ys < ys.min() + 30])), float(ys.min()))
+    box = B.face_box(B.skin_mask(im, prob, cap), cap)
+    return {"cx": cx, "cy": cy, "cap_bottom": cap_bottom, "wedge_top": wedge_top, "top": top, "box": box}
+
+
+def fill_smooth(vals, k=9):
+    """Smooth a per-frame series that may contain None (fills gaps from neighbours)."""
+    arr = np.array([np.nan if v is None else v for v in vals], float)
+    idx = np.arange(len(arr)); ok = ~np.isnan(arr)
+    arr = np.interp(idx, idx[ok], arr[ok]) if ok.any() else np.zeros(len(arr))
+    return smooth(arr, k)
 
 
 def smooth(v, k=7):
@@ -59,10 +72,10 @@ def smooth(v, k=7):
     return np.convolve(pad, np.ones(k) / k, "valid")
 
 
-def render(i, dx, dy, basket_top):
+def render(i, dx, dy, basket_top, top, box):
     im = cv2.imread(str(FR[i])); prob = cv2.imread(str(MK / f"{i + 1:04d}.png"), 0)
     cap = R.cap_mask(im, prob)
-    look = B.beauty(R.recolor(im, prob), prob, cap)
+    look = B.beauty(R.recolor(im, prob, cap), prob, cap, box)
     a = clean_alpha(prob) * 255
     M = np.float32([[1, 0, dx], [0, 1, dy]])
     look = cv2.warpAffine(look, M, (W, H), borderMode=cv2.BORDER_REPLICATE)
@@ -75,6 +88,7 @@ def render(i, dx, dy, basket_top):
         look = cv2.inpaint(look, cv2.dilate(hole, np.ones((5, 5), np.uint8)), 9, cv2.INPAINT_TELEA)
         a = np.maximum(a, hole)
     a = cv2.GaussianBlur(a, (5, 5), 0)
+    look, a = B.add_pompom(look, a, (top[0] + dx, top[1] + dy))
     rgba = np.dstack([look, a])
     cv2.imwrite(str(OUT / f"{i + 1:04d}.png"), rgba, [cv2.IMWRITE_PNG_COMPRESSION, 3])
 
@@ -91,8 +105,11 @@ if __name__ == "__main__":
               open("work/stabilize.json", "w"))
     json.dump({"frames": N}, open("remotion/src/babyMeta.json", "w"))
     print(f"basket top y={basket_top:.0f}; shift range x {dxs.min():.0f}..{dxs.max():.0f}, y {dys.min():.0f}..{dys.max():.0f}")
+    tx = fill_smooth([s["top"][0] if s["top"] else None for s in stats])
+    ty = fill_smooth([s["top"][1] if s["top"] else None for s in stats])
+    bx = [fill_smooth([s["box"][k] if s["box"] else None for s in stats], 11) for k in range(4)]
     for i in range(N):
-        render(i, dxs[i], dys[i], basket_top)
+        render(i, dxs[i], dys[i], basket_top, (tx[i], ty[i]), tuple(int(v[i]) for v in bx))
         if i % 50 == 0:
             print("rendered", i + 1, flush=True)
     print("done")

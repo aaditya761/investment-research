@@ -185,9 +185,31 @@ const Sparkles: React.FC = () => {
   );
 };
 
+// ------------------------------------------------------------------ light & mood
+// Warm window light from the top-left + soft vignette: makes the whole scene feel cosy and filmic.
+const Mood: React.FC = () => {
+  const f = useCurrentFrame();
+  const breathe = 0.85 + 0.15 * Math.sin(f / 40);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <AbsoluteFill style={{
+        background: "radial-gradient(ellipse 70% 45% at 12% 8%, rgba(255,228,170,0.55) 0%, rgba(255,228,170,0) 70%)",
+        opacity: breathe, mixBlendMode: "screen",
+      }} />
+      <AbsoluteFill style={{
+        background: "linear-gradient(118deg, rgba(255,240,200,0) 30%, rgba(255,240,200,0.16) 38%, rgba(255,240,200,0) 46%, rgba(255,240,200,0) 52%, rgba(255,240,200,0.12) 58%, rgba(255,240,200,0) 66%)",
+        mixBlendMode: "screen",
+      }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0,0,0,0) 60%, rgba(70,45,25,0.28) 100%)" }} />
+    </AbsoluteFill>
+  );
+};
+
 // ------------------------------------------------------------------ text
-const Caption: React.FC<{ from: number; to?: number; y: number; size?: number; children: React.ReactNode; bg?: string; color?: string; rotate?: number }> = ({
-  from, to = 99999, y, size = 92, children, bg = "#FFFFFF", color = INK, rotate = -2,
+type Platform = "reels" | "shorts" | "youtube";
+
+const Caption: React.FC<{ from: number; to?: number; y: number; cx?: number; size?: number; children: React.ReactNode; bg?: string; color?: string; rotate?: number; wrap?: boolean }> = ({
+  from, to = 99999, y, cx = 540, size = 92, children, bg = "#FFFFFF", color = INK, rotate = -2, wrap = false,
 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -195,12 +217,12 @@ const Caption: React.FC<{ from: number; to?: number; y: number; size?: number; c
   const pop = spring({ frame: f - from, fps, config: { damping: 9, stiffness: 200 } });
   const out = interpolate(f, [to - 6, to], [1, 0], clamp);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: y, display: "flex", justifyContent: "center" }}>
+    <div style={{ position: "absolute", left: cx - 600, width: 1200, top: y, display: "flex", justifyContent: "center" }}>
       <div style={{
-        fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.05, color, textAlign: "center",
+        fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.08, color, textAlign: "center",
         background: bg, padding: "14px 34px 6px", borderRadius: 36, border: `6px solid ${INK}`,
         boxShadow: `0 10px 0 ${INK}`, scale: `${interpolate(pop, [0, 1], [0.3, 1]) * out}`, rotate: `${rotate}deg`,
-        maxWidth: 1000, whiteSpace: "nowrap",
+        maxWidth: 1000, whiteSpace: wrap ? "normal" : "nowrap",
       }}>
         {children}
       </div>
@@ -208,15 +230,17 @@ const Caption: React.FC<{ from: number; to?: number; y: number; size?: number; c
   );
 };
 
-export const BabyEdit: React.FC = () => {
+const ctaText = (p: Platform) => (p === "reels" ? "Follow for daily cuteness 💚" : "Subscribe for more 🔔💚");
+
+// The picture itself (no captions): nursery, basket, baby, hearts, sparkles, light.
+const Scene: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // gentle push-in through the clip + a punch-in on the big laugh
   const punch = spring({ frame: f - T.laugh, fps, config: { damping: 12, stiffness: 120 } });
   const zoom = interpolate(f, [0, T.laugh], [1.0, 1.06], clamp) + 0.12 * (f >= T.laugh ? punch : 0);
   return (
-    <AbsoluteFill style={{ backgroundColor: "#F3EEDC", overflow: "hidden" }}>
-      <Audio src={staticFile("music.wav")} />
+    <AbsoluteFill style={{ backgroundColor: "#F3EEDC", overflow: "hidden", width: 1080, height: 1920 }}>
       <Nursery />
       <Hearts />
       <AbsoluteFill style={{ scale: `${zoom}`, transformOrigin: "540px 760px" }}>
@@ -225,21 +249,49 @@ export const BabyEdit: React.FC = () => {
         <BasketFront />
       </AbsoluteFill>
       <Sparkles />
-      <Caption from={T.hook} to={84} y={110} size={60} rotate={-3}>
-        Matching cap + sweater 🧶💚
-      </Caption>
-      <Caption from={T.hook2} to={84} y={1400} size={92} bg="#9DB36B" color="#FFFFFF" rotate={2}>
-        = cuteness overload 🥹
-      </Caption>
-      <Caption from={T.wait} to={250} y={1410} size={78} rotate={-2}>
-        Wait for the smile... 😍
-      </Caption>
-      <Caption from={T.laugh} y={1400} size={96} bg="#F4A6A0" color="#FFFFFF" rotate={2}>
-        THAT LAUGH 😭💚
-      </Caption>
-      <Caption from={T.cta} y={110} size={66} rotate={-2}>
-        Rate this smile 1-10 👇
-      </Caption>
+      <Mood />
+    </AbsoluteFill>
+  );
+};
+
+// 9:16 — Instagram Reels / YouTube Shorts
+export const BabyEdit: React.FC<{ platform: Platform }> = ({ platform }) => (
+  <AbsoluteFill style={{ backgroundColor: "#F3EEDC", overflow: "hidden" }}>
+    <Audio src={staticFile("music.wav")} />
+    <Scene />
+    <Caption from={T.hook} to={84} y={110} size={60} rotate={-3}>Matching cap + sweater 🧶💚</Caption>
+    <Caption from={T.hook2} to={84} y={1400} size={92} bg="#9DB36B" color="#FFFFFF" rotate={2}>= cuteness overload 🥹</Caption>
+    <Caption from={T.wait} to={250} y={1410} size={78} rotate={-2}>Wait for the smile... 😍</Caption>
+    <Caption from={T.laugh} y={1400} size={96} bg="#F4A6A0" color="#FFFFFF" rotate={2}>THAT LAUGH 😭💚</Caption>
+    <Caption from={T.cta} y={110} size={66} rotate={-2}>Rate this smile 1-10 👇</Caption>
+    <Caption from={T.cta + 12} y={1590} size={54} bg="#9DB36B" color="#FFFFFF" rotate={-1}>{ctaText(platform)}</Caption>
+  </AbsoluteFill>
+);
+
+// 16:9 — regular YouTube. The 9:16 scene sits in the centre; a blurred, enlarged copy fills the sides,
+// and the captions move into the side columns.
+const WS = 1080 / 1920;            // scene scale to fit 1080 px height
+const COL = (1920 - 1080 * WS) / 2; // side column width (~656)
+export const BabyWide: React.FC = () => {
+  const L = COL / 2, R = 1920 - COL / 2;
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#F3EEDC", overflow: "hidden" }}>
+      <Audio src={staticFile("music.wav")} />
+      <div style={{ position: "absolute", left: (1920 - 1080 * 1.78) / 2, top: (1080 - 1920 * 1.78) / 2 + 300, width: 1080, height: 1920,
+        scale: "1.78", transformOrigin: "50% 50%", filter: "blur(28px) brightness(1.04) saturate(0.95)" }}>
+        <Scene />
+      </div>
+      <AbsoluteFill style={{ background: "rgba(255,246,233,0.25)" }} />
+      <div style={{ position: "absolute", left: COL, top: 0, width: 1080, height: 1920, scale: `${WS}`, transformOrigin: "0 0",
+        boxShadow: "0 0 80px rgba(80,50,20,0.35)" }}>
+        <Scene />
+      </div>
+      <Caption cx={L} from={T.hook} to={84} y={250} size={70} rotate={-3} wrap>Matching cap<br />+ sweater 🧶💚</Caption>
+      <Caption cx={R} from={T.hook2} to={84} y={560} size={76} bg="#9DB36B" color="#FFFFFF" rotate={2} wrap>= cuteness<br />overload 🥹</Caption>
+      <Caption cx={R} from={T.wait} to={250} y={420} size={76} rotate={-2} wrap>Wait for<br />the smile... 😍</Caption>
+      <Caption cx={L} from={T.laugh} y={380} size={100} bg="#F4A6A0" color="#FFFFFF" rotate={2} wrap>THAT<br />LAUGH 😭💚</Caption>
+      <Caption cx={R} from={T.cta} y={300} size={68} rotate={-2} wrap>Rate this smile<br />1-10 👇</Caption>
+      <Caption cx={R} from={T.cta + 12} y={620} size={52} bg="#9DB36B" color="#FFFFFF" rotate={-1} wrap>Subscribe for<br />more 🔔💚</Caption>
     </AbsoluteFill>
   );
 };
