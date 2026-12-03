@@ -200,7 +200,7 @@ const Caption: React.FC<{ from: number; to?: number; y: number; size?: number; c
         fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.05, color, textAlign: "center",
         background: bg, padding: "14px 34px 6px", borderRadius: 36, border: `6px solid ${INK}`,
         boxShadow: `0 10px 0 ${INK}`, scale: `${interpolate(pop, [0, 1], [0.3, 1]) * out}`, rotate: `${rotate}deg`,
-        maxWidth: 940,
+        maxWidth: 1000, whiteSpace: "nowrap",
       }}>
         {children}
       </div>
@@ -225,19 +225,19 @@ export const BabyEdit: React.FC = () => {
         <BasketFront />
       </AbsoluteFill>
       <Sparkles />
-      <Caption from={T.hook} to={84} y={110} size={66} rotate={-3}>
+      <Caption from={T.hook} to={84} y={110} size={60} rotate={-3}>
         Matching cap + sweater 🧶💚
       </Caption>
       <Caption from={T.hook2} to={84} y={1400} size={92} bg="#9DB36B" color="#FFFFFF" rotate={2}>
         = cuteness overload 🥹
       </Caption>
-      <Caption from={T.wait} to={250} y={1410} size={92} rotate={-2}>
+      <Caption from={T.wait} to={250} y={1410} size={78} rotate={-2}>
         Wait for the smile... 😍
       </Caption>
-      <Caption from={T.laugh} y={1400} size={104} bg="#F4A6A0" color="#FFFFFF" rotate={2}>
+      <Caption from={T.laugh} y={1400} size={96} bg="#F4A6A0" color="#FFFFFF" rotate={2}>
         THAT LAUGH 😭💚
       </Caption>
-      <Caption from={T.cta} y={110} size={70} rotate={-2}>
+      <Caption from={T.cta} y={110} size={66} rotate={-2}>
         Rate this smile 1-10 👇
       </Caption>
     </AbsoluteFill>

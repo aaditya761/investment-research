@@ -19,3 +19,8 @@
 - "Sitting without the person": the hand can't be removed and replaced with real legs, so the baby sits in a
   photo-shoot basket; the blanket rim covers the area the hand was holding.
 - Original audio dropped: it was nearly silent room noise (-41.7 LUFS).
+
+## v1 export — 2026-12-03
+- `exports/baby-matching-cap_shorts-reels_v1.mp4`: 1080x1920, H.264, 30 fps, 11.7 s, -13.9 LUFS / -1.5 dBTP.
+- All 350 SAM2 masks checked (adult arm/face excluded through the end); composite.py run on all frames.
+- Captions set to `white-space: nowrap` with smaller sizes so emojis no longer wrap onto a second line.
