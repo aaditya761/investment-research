@@ -29,3 +29,7 @@ tools/hyperframes-starter/.hyperframes/
 
 # Python virtual environments
 .venv/
+
+# Generated per-project media (rebuildable from scripts)
+projects/*/work/
+projects/*/remotion/public/baby/
